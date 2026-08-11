@@ -1,0 +1,857 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Movie Vault</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #080808;
+    color: #fff;
+    min-height: 100vh;
+}
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(8,8,8,.94);
+    backdrop-filter: blur(15px);
+    border-bottom: 1px solid #222;
+    padding: 15px 25px;
+}
+
+.nav {
+    max-width: 1400px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.logo span {
+    color: #e50914;
+}
+
+.search {
+    flex: 1;
+    max-width: 600px;
+}
+
+.search input {
+    width: 100%;
+    background: #181818;
+    border: 1px solid #333;
+    color: white;
+    padding: 12px 17px;
+    border-radius: 25px;
+    outline: none;
+    font-size: 15px;
+}
+
+.search input:focus {
+    border-color: #e50914;
+}
+
+.add-btn {
+    background: #e50914;
+    border: none;
+    color: white;
+    padding: 11px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.add-btn:hover {
+    background: #ff202b;
+}
+
+.hero {
+    max-width: 1400px;
+    margin: 25px auto;
+    padding: 70px 35px;
+    min-height: 350px;
+    border-radius: 18px;
+    background:
+        linear-gradient(90deg, #050505 15%, rgba(5,5,5,.75), rgba(5,5,5,.15)),
+        linear-gradient(135deg, #351014, #111);
+    display: flex;
+    align-items: center;
+}
+
+.hero-content {
+    max-width: 650px;
+}
+
+.hero h1 {
+    font-size: clamp(38px, 6vw, 70px);
+    margin-bottom: 15px;
+}
+
+.hero p {
+    color: #ccc;
+    font-size: 17px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+.watch-btn {
+    background: white;
+    color: black;
+    border: none;
+    padding: 13px 23px;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+section {
+    max-width: 1400px;
+    margin: 35px auto;
+    padding: 0 25px;
+}
+
+.section-title {
+    font-size: 25px;
+    margin-bottom: 18px;
+}
+
+.movie-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 20px;
+}
+
+.movie {
+    background: #141414;
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: .25s;
+    border: 1px solid transparent;
+}
+
+.movie:hover {
+    transform: translateY(-6px);
+    border-color: #e50914;
+    box-shadow: 0 10px 30px rgba(0,0,0,.5);
+}
+
+.poster {
+    width: 100%;
+    aspect-ratio: 2/3;
+    background: linear-gradient(135deg, #222, #111);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.poster-placeholder {
+    font-size: 55px;
+}
+
+.movie-info {
+    padding: 13px;
+}
+
+.movie-title {
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.movie-meta {
+    color: #999;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.empty {
+    text-align: center;
+    padding: 80px 20px;
+    color: #888;
+}
+
+.empty-icon {
+    font-size: 60px;
+    margin-bottom: 15px;
+}
+
+/* PLAYER */
+
+.player {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: #000;
+    display: none;
+    flex-direction: column;
+}
+
+.player.active {
+    display: flex;
+}
+
+.player-top {
+    height: 65px;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    background: #080808;
+}
+
+.close {
+    border: none;
+    background: #222;
+    color: white;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    font-size: 22px;
+    cursor: pointer;
+    margin-right: 15px;
+}
+
+.player-title {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.video-container {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: black;
+}
+
+video {
+    width: 100%;
+    height: 100%;
+    max-height: calc(100vh - 65px);
+    object-fit: contain;
+}
+
+/* ADD MOVIE MODAL */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    background: rgba(0,0,0,.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-box {
+    width: 100%;
+    max-width: 550px;
+    background: #151515;
+    border: 1px solid #333;
+    border-radius: 15px;
+    padding: 25px;
+}
+
+.modal-box h2 {
+    margin-bottom: 20px;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    color: #aaa;
+    margin-bottom: 7px;
+    font-size: 14px;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    background: #090909;
+    border: 1px solid #333;
+    color: white;
+    padding: 12px;
+    border-radius: 7px;
+    outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #e50914;
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.modal-buttons button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.cancel {
+    background: #333;
+    color: white;
+}
+
+.save {
+    background: #e50914;
+    color: white;
+}
+
+footer {
+    text-align: center;
+    color: #666;
+    padding: 40px 20px;
+    border-top: 1px solid #222;
+    margin-top: 60px;
+}
+
+@media(max-width:600px) {
+    header {
+        padding: 12px;
+    }
+
+    .nav {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .logo {
+        font-size: 20px;
+    }
+
+    .search {
+        order: 3;
+        flex-basis: 100%;
+    }
+
+    .hero {
+        margin: 15px;
+        padding: 40px 25px;
+    }
+
+    section {
+        padding: 0 15px;
+    }
+
+    .movie-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="nav">
+
+        <div class="logo">
+            🎬 <span>MY</span> MOVIE VAULT
+        </div>
+
+        <div class="search">
+            <input
+                type="text"
+                id="search"
+                placeholder="Search your movies..."
+                oninput="searchMovies()"
+            >
+        </div>
+
+        <button class="add-btn" onclick="openModal()">
+            ＋ Add Movie
+        </button>
+
+    </div>
+</header>
+
+<main>
+
+    <div class="hero">
+        <div class="hero-content">
+            <h1>Your Movies.<br>Your Library.</h1>
+
+            <p>
+                A personal streaming library for movies you own
+                or have permission to host.
+            </p>
+
+            <button class="watch-btn" onclick="scrollToMovies()">
+                Browse Movies
+            </button>
+        </div>
+    </div>
+
+    <section id="moviesSection">
+
+        <h2 class="section-title">
+            🎬 My Movie Library
+        </h2>
+
+        <div id="movieGrid" class="movie-grid"></div>
+
+        <div id="empty" class="empty">
+            <div class="empty-icon">🍿</div>
+            <h2>No movies yet</h2>
+            <p>Click "Add Movie" to add your first movie.</p>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    My Movie Vault © 2026
+</footer>
+
+
+<!-- PLAYER -->
+
+<div id="player" class="player">
+
+    <div class="player-top">
+
+        <button class="close" onclick="closePlayer()">
+            ×
+        </button>
+
+        <div id="playerTitle" class="player-title">
+            Movie
+        </div>
+
+    </div>
+
+    <div class="video-container">
+
+        <video
+            id="video"
+            controls
+            playsinline
+        ></video>
+
+    </div>
+
+</div>
+
+
+<!-- ADD MOVIE MODAL -->
+
+<div id="modal" class="modal">
+
+    <div class="modal-box">
+
+        <h2>🎬 Add Movie</h2>
+
+        <div class="form-group">
+            <label>Movie Title</label>
+            <input
+                type="text"
+                id="movieTitle"
+                placeholder="Enter movie title"
+            >
+        </div>
+
+        <div class="form-group">
+            <label>Genre</label>
+
+            <select id="movieGenre">
+
+                <option>Action</option>
+                <option>Comedy</option>
+                <option>Drama</option>
+                <option>Horror</option>
+                <option>Sci-Fi</option>
+                <option>Thriller</option>
+                <option>Animation</option>
+                <option>Documentary</option>
+                <option>Other</option>
+
+            </select>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Movie Video File</label>
+
+            <input
+                type="file"
+                id="movieFile"
+                accept="video/mp4,video/webm,video/ogg"
+            >
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Poster Image (optional)</label>
+
+            <input
+                type="file"
+                id="posterFile"
+                accept="image/*"
+            >
+
+        </div>
+
+        <div class="modal-buttons">
+
+            <button
+                class="cancel"
+                onclick="closeModal()"
+            >
+                Cancel
+            </button>
+
+            <button
+                class="save"
+                onclick="addMovie()"
+            >
+                Add Movie
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+let movies = [];
+
+const movieGrid = document.getElementById("movieGrid");
+const empty = document.getElementById("empty");
+
+const modal = document.getElementById("modal");
+const player = document.getElementById("player");
+
+const video = document.getElementById("video");
+const playerTitle = document.getElementById("playerTitle");
+
+
+// Open modal
+
+function openModal() {
+    modal.classList.add("active");
+}
+
+
+// Close modal
+
+function closeModal() {
+    modal.classList.remove("active");
+}
+
+
+// Add movie
+
+function addMovie() {
+
+    const title =
+        document.getElementById("movieTitle").value.trim();
+
+    const genre =
+        document.getElementById("movieGenre").value;
+
+    const movieFile =
+        document.getElementById("movieFile").files[0];
+
+    const posterFile =
+        document.getElementById("posterFile").files[0];
+
+
+    if (!title) {
+        alert("Please enter a movie title.");
+        return;
+    }
+
+    if (!movieFile) {
+        alert("Please select a movie video file.");
+        return;
+    }
+
+
+    const movieURL =
+        URL.createObjectURL(movieFile);
+
+    let posterURL = "";
+
+    if (posterFile) {
+        posterURL =
+            URL.createObjectURL(posterFile);
+    }
+
+
+    const movie = {
+
+        id: Date.now(),
+
+        title: title,
+
+        genre: genre,
+
+        video: movieURL,
+
+        poster: posterURL
+
+    };
+
+
+    movies.push(movie);
+
+    renderMovies();
+
+    closeModal();
+
+    document.getElementById("movieTitle").value = "";
+
+    document.getElementById("movieFile").value = "";
+
+    document.getElementById("posterFile").value = "";
+
+}
+
+
+// Render movies
+
+function renderMovies(list = movies) {
+
+    movieGrid.innerHTML = "";
+
+    if (list.length === 0) {
+
+        empty.style.display = "block";
+
+        return;
+
+    }
+
+    empty.style.display = "none";
+
+
+    list.forEach(movie => {
+
+        const card =
+            document.createElement("div");
+
+        card.className = "movie";
+
+        card.onclick = () =>
+            playMovie(movie);
+
+
+        const poster =
+            movie.poster
+
+            ? `<img src="${movie.poster}" alt="">`
+
+            : `<div class="poster-placeholder">🎬</div>`;
+
+
+        card.innerHTML = `
+
+            <div class="poster">
+                ${poster}
+            </div>
+
+            <div class="movie-info">
+
+                <div class="movie-title">
+                    ${escapeHTML(movie.title)}
+                </div>
+
+                <div class="movie-meta">
+                    ${escapeHTML(movie.genre)}
+                </div>
+
+            </div>
+
+        `;
+
+
+        movieGrid.appendChild(card);
+
+    });
+
+}
+
+
+// Play movie
+
+function playMovie(movie) {
+
+    playerTitle.textContent =
+        movie.title;
+
+    video.src =
+        movie.video;
+
+    player.classList.add("active");
+
+    document.body.style.overflow =
+        "hidden";
+
+    video.play().catch(() => {});
+
+}
+
+
+// Close player
+
+function closePlayer() {
+
+    video.pause();
+
+    video.src = "";
+
+    player.classList.remove("active");
+
+    document.body.style.overflow =
+        "";
+
+}
+
+
+// Search
+
+function searchMovies() {
+
+    const query =
+        document.getElementById("search")
+        .value
+        .toLowerCase()
+        .trim();
+
+
+    const filtered =
+        movies.filter(movie =>
+
+            movie.title
+                .toLowerCase()
+                .includes(query)
+
+            ||
+
+            movie.genre
+                .toLowerCase()
+                .includes(query)
+
+        );
+
+
+    renderMovies(filtered);
+
+}
+
+
+// Scroll
+
+function scrollToMovies() {
+
+    document
+        .getElementById("moviesSection")
+        .scrollIntoView({
+            behavior: "smooth"
+        });
+
+}
+
+
+// Basic HTML escaping
+
+function escapeHTML(text) {
+
+    const div =
+        document.createElement("div");
+
+    div.textContent = text;
+
+    return div.innerHTML;
+
+}
+
+
+// Close modal when clicking outside
+
+modal.addEventListener("click", function(e) {
+
+    if (e.target === modal) {
+        closeModal();
+    }
+
+});
+
+
+// Escape key
+
+document.addEventListener("keydown", function(e) {
+
+    if (e.key === "Escape") {
+
+        if (player.classList.contains("active")) {
+            closePlayer();
+        }
+
+        if (modal.classList.contains("active")) {
+            closeModal();
+        }
+
+    }
+
+});
+
+
+// Initial display
+
+renderMovies();
+
+</script>
+
+</body>
+</html>
+```
